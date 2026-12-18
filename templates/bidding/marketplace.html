@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Marketplace - MatsyaRoute{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><span class="live-indicator"></span>🐟 Live Catch Marketplace</h1>
+    <p>Browse predicted catches and place bids while boats are still at sea</p>
+</div>
+
+{% if trips %}
+<div class="row g-4">
+    {% for trip in trips %}
+    <div class="col-lg-6">
+        <div class="card trip-card h-100">
+            <div class="trip-header card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">🚤 {{ trip.boat.name if trip.boat else 'Boat' }}</h5>
+                        <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>{{ trip.dock_name or 'Unknown' }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-info">{{ trip.bids|length }} bids</span>
+                        {% if trip.estimated_return %}
+                        <br><small class="text-muted">ETA: <span data-countdown="{{ trip.estimated_return }}">...</span></small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-2"><i class="fas fa-chart-line me-1"></i>Predicted Catch</h6>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm">
+                        <thead><tr><th>Species</th><th>Qty</th><th>Confidence</th><th>Mkt ₹/kg</th></tr></thead>
+                        <tbody>
+                        {% for pred in trip.predictions %}
+                        <tr>
+                            <td>{{ pred.fish_species }}</td>
+                            <td>{{ pred.predicted_qty_kg }} kg</td>
+                            <td>
+                                <div class="confidence-bar" style="width:80px;display:inline-block;">
+                                    <div class="bar {% if pred.confidence >= 0.7 %}confidence-high{% elif pred.confidence >= 0.5 %}confidence-medium{% else %}confidence-low{% endif %}" style="width:{{ (pred.confidence*100)|int }}%"></div>
+                                </div>
+                                <small>{{ (pred.confidence*100)|int }}%</small>
+                            </td>
+                            <td>{% if market_prices.get(pred.fish_species) %}₹{{ "{:,.0f}".format(market_prices[pred.fish_species].avg_price) }}{% else %}—{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{{ url_for('bidding.trip_detail', trip_id=trip.id) }}" class="btn btn-primary w-100"><i class="fas fa-gavel me-1"></i>View &amp; Bid</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card p-5">
+    <i class="fas fa-fish d-block"></i>
+    <h4>No catches currently available</h4>
+    <p>Check back when boats head out to sea. Predictions appear as trips begin.</p>
+</div>
+{% endif %}
+{% endblock %}

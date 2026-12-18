@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}MatsyaRoute - Predictive Cold-Chain{% endblock %}
+{% block content %}
+<section class="hero-section text-center" style="margin: -1.5rem -12px 0; padding: 5rem 1rem;">
+    <div class="container position-relative">
+        <h1 class="display-4 fw-bold mb-3">Revolutionizing India's<br>Marine Supply Chain</h1>
+        <p class="lead mb-4 mx-auto" style="max-width:650px;">AI-powered catch prediction, real-time bidding, and automated cold-chain logistics for coastal fisheries in Palghar &amp; Dahanu.</p>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-warning btn-lg me-2 px-4"><i class="fas fa-sign-in-alt me-2"></i>Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-4"><i class="fas fa-user-plus me-2"></i>Register</a>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🔮</div>
+                    <h3>Predict</h3>
+                    <p>ML models ingest weather, tidal &amp; historical data to predict what each boat will catch — before it returns to dock.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Bid</h3>
+                    <p>Inland distributors and restaurants bid on the predicted catch while the boat is still at sea — fair, transparent pricing.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">🚛</div>
+                    <h3>Dispatch</h3>
+                    <p>Once a bid is secured, the nearest cold-chain truck is auto-routed to the dock for the exact arrival time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="background:#fff;">
+    <div class="container">
+        <h2 class="text-center mb-4">Impact at Scale</h2>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="stat-card stat-bg-green">
+                    <div class="stat-icon mx-auto"><i class="fas fa-leaf"></i></div>
+                    <div class="stat-value">60%</div>
+                    <div class="stat-label">Less Spoilage</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card stat-bg-blue">
+                    <div class="stat-icon mx-auto"><i class="fas fa-bolt"></i></div>
+                    <div class="stat-value">3×</div>
+                    <div class="stat-label">Faster Delivery</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card stat-bg-gold">
+                    <div class="stat-icon mx-auto"><i class="fas fa-coins"></i></div>
+                    <div class="stat-value">Fair</div>
+                    <div class="stat-label">Prices for Fishermen</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

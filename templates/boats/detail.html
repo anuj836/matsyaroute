@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}{{ boat.name }} - MatsyaRoute{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('boats.list') }}">Fleet</a></li><li class="breadcrumb-item active">{{ boat.name }}</li></ol></nav>
+
+<!-- Boat Info -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2>🚤 {{ boat.name }}</h2>
+                <p class="mb-1"><i class="fas fa-id-card me-1"></i>{{ boat.registration_number }} · <span class="badge-status badge-{{ boat.status|replace('_','-') }}">{{ boat.status|replace('_',' ')|title }}</span></p>
+                <p class="mb-1"><i class="fas fa-user me-1"></i>{{ boat.owner.full_name or boat.owner.username }}</p>
+                <p class="mb-1"><i class="fas fa-weight-hanging me-1"></i>{{ boat.capacity_kg }} kg capacity</p>
+                <p class="mb-0"><i class="fas fa-anchor me-1"></i>{{ boat.home_dock }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if boat.status == 'docked' and boat.owner_id == current_user.id %}
+<!-- Start Trip Form -->
+<div class="card mb-4">
+    <div class="card-header"><h5 class="card-title"><i class="fas fa-play-circle me-2 text-success"></i>Start New Trip</h5></div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('boats.start_trip', boat_id=boat.id) }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Departure Dock</label>
+                    <select name="dock_name" class="form-select">
+                        {% for dock in docks %}
+                        <option value="{{ dock.name }}" {% if dock.name == boat.home_dock %}selected{% endif %}>{{ dock.name }} ({{ dock.location }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Estimated Return (hours)</label>
+                    <input type="number" name="estimated_return_hours" class="form-control" value="10" min="1" max="48" step="0.5">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100"><i class="fas fa-anchor me-1"></i>Start</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if active_trip %}
+<!-- Active Trip -->
+<div class="card mb-4 trip-card">
+    <div class="card-header trip-header">
+        <h5><span class="live-indicator"></span>Active Trip</h5>
+        <small>{{ active_trip.dock_name }} · Departed {{ active_trip.departure_time.strftime('%d %b %H:%M') if active_trip.departure_time else 'N/A' }}
+        {% if active_trip.estimated_return %}· ETA <span data-countdown="{{ active_trip.estimated_return.isoformat() }}">loading...</span>{% endif %}</small>
+    </div>
+    <div class="card-body">
+        <!-- Predictions -->
+        <h6 class="mb-3"><i class="fas fa-chart-line me-2"></i>ML Catch Predictions</h6>
+        {% if predictions %}
+        <div class="table-responsive mb-4">
+            <table class="table">
+                <thead><tr><th>Species</th><th>Predicted Qty</th><th>Confidence</th></tr></thead>
+                <tbody>
+                {% for p in predictions %}
+                <tr>
+                    <td><strong>{{ p.fish_species }}</strong></td>
+                    <td>{{ p.predicted_qty_kg }} kg</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="confidence-bar flex-grow-1"><div class="bar {% if p.confidence >= 0.7 %}confidence-high{% elif p.confidence >= 0.5 %}confidence-medium{% else %}confidence-low{% endif %}" style="width:{{ (p.confidence*100)|int }}%"></div></div>
+                            <small>{{ (p.confidence*100)|int }}%</small>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- Bids -->
+        <h6 class="mb-3"><i class="fas fa-gavel me-2"></i>Bids ({{ bids|length }})</h6>
+        {% if bids %}
+        <div class="table-responsive mb-4">
+            <table class="table">
+                <thead><tr><th>Bidder</th><th>Species</th><th>Qty</th><th>₹/kg</th><th>Total</th><th>Status</th>{% if boat.owner_id == current_user.id %}<th>Action</th>{% endif %}</tr></thead>
+                <tbody>
+                {% for bid in bids %}
+                <tr>
+                    <td>{{ bid.bidder.full_name or bid.bidder.username }}</td>
+                    <td>{{ bid.fish_species }}</td>
+                    <td>{{ bid.quantity_kg }} kg</td>
+                    <td>₹{{ bid.price_per_kg }}</td>
+                    <td class="price-display">₹{{ "{:,.2f}".format(bid.total_amount) }}</td>
+                    <td><span class="badge-status badge-{{ bid.status }}">{{ bid.status|title }}</span></td>
+                    {% if boat.owner_id == current_user.id %}
+                    <td>
+                        {% if bid.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('bidding.accept_bid', bid_id=bid.id) }}" class="d-inline"><button class="btn btn-success btn-sm"><i class="fas fa-check"></i></button></form>
+                        <form method="POST" action="{{ url_for('bidding.reject_bid', bid_id=bid.id) }}" class="d-inline"><button class="btn btn-outline-danger btn-sm"><i class="fas fa-times"></i></button></form>
+                        {% else %}—{% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        {% if boat.owner_id == current_user.id %}
+        <!-- End Trip Form -->
+        <hr>
+        <h6 class="mb-3"><i class="fas fa-flag-checkered me-2"></i>End Trip — Record Actual Catch</h6>
+        <form method="POST" action="{{ url_for('boats.end_trip', boat_id=boat.id) }}">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Species</th><th>Actual Qty (kg)</th><th>Quality</th></tr></thead>
+                    <tbody>
+                    {% for s in species %}
+                    <tr>
+                        <td>{{ s }}<input type="hidden" name="species[]" value="{{ s }}"></td>
+                        <td><input type="number" name="quantity[]" class="form-control form-control-sm" step="0.1" min="0" value="0" style="width:120px;"></td>
+                        <td><select name="grade[]" class="form-select form-select-sm" style="width:80px;"><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="btn btn-warning" data-confirm="End this trip and record catch?"><i class="fas fa-flag-checkered me-1"></i>End Trip</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Trip History -->
+<div class="card">
+    <div class="card-header"><h5 class="card-title"><i class="fas fa-history me-2"></i>Trip History</h5></div>
+    <div class="card-body">
+        {% if trip_history %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Date</th><th>Dock</th><th>Duration</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for t in trip_history %}
+                <tr>
+                    <td>{{ t.departure_time.strftime('%d %b %Y') if t.departure_time else 'N/A' }}</td>
+                    <td>{{ t.dock_name }}</td>
+                    <td>{% if t.departure_time and t.actual_return %}{{ ((t.actual_return - t.departure_time).total_seconds() / 3600)|round(1) }} hrs{% else %}—{% endif %}</td>
+                    <td><span class="badge-status badge-{{ t.status }}">{{ t.status|title }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-history d-block"></i><h4>No trip history</h4></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Fisherman Dashboard - MatsyaRoute{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>🎣 Fisherman Dashboard</h1>
+        <p>Welcome, {{ current_user.full_name or current_user.username }}</p>
+    </div>
+    <div class="weather-widget" id="weather-widget" style="min-width:260px;">
+        <h5><i class="fas fa-cloud-sun me-1"></i> Coastal Weather</h5>
+        <div class="d-flex justify-content-between align-items-end">
+            <div>
+                <div class="temp">{{ weather.temperature }}°C</div>
+                <div class="detail conditions">{{ weather.conditions }}</div>
+            </div>
+            <div class="text-end">
+                <div class="detail"><i class="fas fa-wind me-1"></i><span class="wind-speed">{{ weather.wind_speed }}</span> km/h</div>
+                <div class="detail"><i class="fas fa-water me-1"></i><span class="wave-height">{{ weather.wave_height }}</span> m waves</div>
+                <div class="detail"><i class="fas fa-moon me-1"></i>Tide {{ weather.tide_level }} m</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-blue">
+            <div class="stat-icon"><i class="fas fa-ship"></i></div>
+            <div class="stat-value">{{ stats.boats }}</div>
+            <div class="stat-label">My Boats</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-green">
+            <div class="stat-icon"><i class="fas fa-anchor"></i></div>
+            <div class="stat-value">{{ stats.active_trips }}</div>
+            <div class="stat-label">Active Trips</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-gold">
+            <div class="stat-icon"><i class="fas fa-gavel"></i></div>
+            <div class="stat-value">{{ stats.pending_bids }}</div>
+            <div class="stat-label">Pending Bids</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-coral">
+            <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-value">₹{{ "{:,.0f}".format(stats.revenue) }}</div>
+            <div class="stat-label">Revenue (Accepted)</div>
+        </div>
+    </div>
+</div>
+
+<!-- My Boats -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title"><i class="fas fa-ship me-2"></i>My Fleet</h5>
+        <a href="{{ url_for('boats.add') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Boat</a>
+    </div>
+    <div class="card-body">
+        {% if boats %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Boat</th><th>Registration</th><th>Capacity</th><th>Home Dock</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                {% for boat in boats %}
+                <tr>
+                    <td><strong>{{ boat.name }}</strong></td>
+                    <td>{{ boat.registration_number }}</td>
+                    <td>{{ boat.capacity_kg }} kg</td>
+                    <td>{{ boat.home_dock }}</td>
+                    <td><span class="badge-status badge-{{ boat.status|replace('_','-') }}">{{ boat.status|replace('_',' ')|title }}</span></td>
+                    <td><a href="{{ url_for('boats.detail', boat_id=boat.id) }}" class="btn btn-outline-primary btn-sm">View</a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-ship d-block"></i><h4>No boats yet</h4><p>Add your first boat to get started.</p></div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Active Trips -->
+{% for trip in active_trips %}
+<div class="card mb-4 trip-card">
+    <div class="card-header trip-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0"><span class="live-indicator"></span>Active Trip — {{ trip.boat.name if trip.boat else 'Boat' }}</h5>
+            <small class="text-muted">{{ trip.dock_name }} · Departed {{ trip.departure_time.strftime('%d %b %H:%M') if trip.departure_time else 'N/A' }}</small>
+        </div>
+        <div>
+            {% if trip.estimated_return %}
+            <span class="badge bg-info" data-countdown="{{ trip.estimated_return.isoformat() }}">ETA loading...</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Predictions -->
+        <h6 class="mb-3"><i class="fas fa-chart-line me-1"></i> Catch Predictions</h6>
+        {% if trip._predictions %}
+        <div class="table-responsive mb-4">
+            <table class="table">
+                <thead><tr><th>Species</th><th>Predicted Qty</th><th>Confidence</th></tr></thead>
+                <tbody>
+                {% for p in trip._predictions %}
+                <tr>
+                    <td><strong>{{ p.fish_species }}</strong></td>
+                    <td>{{ p.predicted_qty_kg }} kg</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="confidence-bar flex-grow-1">
+                                <div class="bar {% if p.confidence >= 0.7 %}confidence-high{% elif p.confidence >= 0.5 %}confidence-medium{% else %}confidence-low{% endif %}"
+                                     style="width:{{ (p.confidence * 100)|int }}%"></div>
+                            </div>
+                            <small>{{ (p.confidence * 100)|int }}%</small>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- Bids on this trip -->
+        <h6 class="mb-3"><i class="fas fa-gavel me-1"></i> Bids Received</h6>
+        {% if trip._bids %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Bidder</th><th>Species</th><th>Qty</th><th>₹/kg</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for bid in trip._bids %}
+                <tr>
+                    <td>{{ bid.bidder.full_name or bid.bidder.username }}</td>
+                    <td>{{ bid.fish_species }}</td>
+                    <td>{{ bid.quantity_kg }} kg</td>
+                    <td>₹{{ bid.price_per_kg }}</td>
+                    <td class="price-display">₹{{ "{:,.2f}".format(bid.total_amount) }}</td>
+                    <td><span class="badge-status badge-{{ bid.status }}">{{ bid.status|title }}</span></td>
+                    <td>
+                        {% if bid.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('bidding.accept_bid', bid_id=bid.id) }}" class="d-inline">
+                            <button class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+                        </form>
+                        <form method="POST" action="{{ url_for('bidding.reject_bid', bid_id=bid.id) }}" class="d-inline">
+                            <button class="btn btn-outline-danger btn-sm"><i class="fas fa-times"></i></button>
+                        </form>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No bids received yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

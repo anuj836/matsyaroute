@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Trip #{{ trip.id }} - Bidding - MatsyaRoute{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('bidding.marketplace') }}">Marketplace</a></li><li class="breadcrumb-item active">Trip #{{ trip.id }}</li></ol></nav>
+
+<div class="row g-4">
+    <!-- Trip Info -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header trip-header">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0"><span class="live-indicator"></span>🚤 {{ boat.name if boat else 'Boat' }}</h4>
+                        <small><i class="fas fa-map-marker-alt me-1"></i>{{ trip.dock_name }} · Departed {{ trip.departure_time.strftime('%d %b %H:%M') if trip.departure_time else 'N/A' }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge-status badge-{{ trip.status }}">{{ trip.status|title }}</span>
+                        {% if trip.estimated_return %}<br><span class="badge bg-info mt-1" data-countdown="{{ trip.estimated_return.isoformat() }}">ETA</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <h5 class="mb-3"><i class="fas fa-chart-line me-2"></i>Predicted Catch</h5>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Species</th><th>Predicted</th><th>Confidence</th><th>Market ₹/kg</th></tr></thead>
+                        <tbody>
+                        {% for p in predictions %}
+                        <tr>
+                            <td><strong>{{ p.fish_species }}</strong></td>
+                            <td>{{ p.predicted_qty_kg }} kg</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="confidence-bar flex-grow-1"><div class="bar {% if p.confidence >= 0.7 %}confidence-high{% elif p.confidence >= 0.5 %}confidence-medium{% else %}confidence-low{% endif %}" style="width:{{ (p.confidence*100)|int }}%"></div></div>
+                                    <small>{{ (p.confidence*100)|int }}%</small>
+                                </div>
+                            </td>
+                            <td>{% if market_prices.get(p.fish_species) %}₹{{ "{:,.0f}".format(market_prices[p.fish_species].avg_price) }}{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Bids -->
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="card-title"><i class="fas fa-gavel me-2"></i>Bids ({{ bids|length }})</h5></div>
+            <div class="card-body">
+                {% if bids %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Bidder</th><th>Species</th><th>Qty</th><th>₹/kg</th><th>Total</th><th>Status</th>
+                        {% if boat and boat.owner_id == current_user.id %}<th>Action</th>{% endif %}
+                        </tr></thead>
+                        <tbody>
+                        {% for bid in bids %}
+                        <tr>
+                            <td>{{ bid.bidder.full_name or bid.bidder.username }}</td>
+                            <td>{{ bid.fish_species }}</td>
+                            <td>{{ bid.quantity_kg }} kg</td>
+                            <td>₹{{ bid.price_per_kg }}</td>
+                            <td class="price-display">₹{{ "{:,.2f}".format(bid.total_amount) }}</td>
+                            <td><span class="badge-status badge-{{ bid.status }}">{{ bid.status|title }}</span></td>
+                            {% if boat and boat.owner_id == current_user.id %}
+                            <td>
+                                {% if bid.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('bidding.accept_bid', bid_id=bid.id) }}" class="d-inline"><button class="btn btn-success btn-sm"><i class="fas fa-check"></i></button></form>
+                                <form method="POST" action="{{ url_for('bidding.reject_bid', bid_id=bid.id) }}" class="d-inline"><button class="btn btn-outline-danger btn-sm"><i class="fas fa-times"></i></button></form>
+                                {% else %}—{% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No bids yet. Be the first to bid!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Weather -->
+        <div class="weather-widget mb-4" id="weather-widget">
+            <h5><i class="fas fa-cloud-sun me-1"></i>Sea Conditions</h5>
+            <div class="temp">{{ weather.temperature }}°C</div>
+            <div class="detail conditions">{{ weather.conditions }}</div>
+            <div class="detail mt-1"><i class="fas fa-wind me-1"></i><span class="wind-speed">{{ weather.wind_speed }}</span> km/h wind</div>
+            <div class="detail"><i class="fas fa-water me-1"></i><span class="wave-height">{{ weather.wave_height }}</span> m waves</div>
+        </div>
+
+        <!-- Place Bid Form -->
+        {% if current_user.role == 'distributor' and trip.status in ['active', 'returning'] %}
+        <div class="card">
+            <div class="card-header"><h5 class="card-title"><i class="fas fa-hand-holding-usd me-2"></i>Place a Bid</h5></div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('bidding.place_bid', trip_id=trip.id) }}" class="bid-form">
+                    <div class="mb-3">
+                        <label class="form-label">Fish Species</label>
+                        <select name="fish_species" class="form-select" required>
+                            <option value="">Select species...</option>
+                            {% for p in predictions %}
+                            <option value="{{ p.fish_species }}">{{ p.fish_species }} ({{ p.predicted_qty_kg }} kg predicted)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantity (kg)</label>
+                        <input type="number" name="quantity_kg" id="bid-quantity" class="form-control" step="0.1" min="0.1" required placeholder="e.g. 50">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price per kg (₹)</label>
+                        <input type="number" name="price_per_kg" id="bid-price" class="form-control" step="1" min="1" required placeholder="e.g. 500">
+                    </div>
+                    <div class="mb-3 p-3 bg-light rounded text-center">
+                        <small class="text-muted">Total Amount</small>
+                        <div class="price-display fs-4" id="bid-total">₹0.00</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-gavel me-1"></i>Place Bid</button>
+                </form>
+            </div>
+        </div>
+        {% elif current_user.role != 'distributor' %}
+        <div class="card"><div class="card-body text-center text-muted"><i class="fas fa-info-circle me-1"></i>Only distributors can place bids.</div></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

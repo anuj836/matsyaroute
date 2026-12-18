@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Register - MatsyaRoute{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card card" style="max-width:540px;">
+        <div class="auth-logo">🐟</div>
+        <h2>Create Account</h2>
+        <p class="text-center text-muted mb-4">Join the MatsyaRoute network</p>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="full_name" class="form-control" placeholder="Your full name" required>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Create password" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="Confirm password" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">I am a...</label>
+                <div class="d-flex gap-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="role" value="fisherman" id="roleFish" checked>
+                        <label class="form-check-label" for="roleFish">🎣 Fisherman</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="role" value="distributor" id="roleDist">
+                        <label class="form-check-label" for="roleDist">🏪 Distributor</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="role" value="logistics" id="roleLog">
+                        <label class="form-check-label" for="roleLog">🚛 Logistics</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-control" placeholder="+91 98XXXXXXXX">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="City / Area">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mb-3"><i class="fas fa-user-plus me-2"></i>Register</button>
+        </form>
+        <p class="text-center mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+    </div>
+</div>
+{% endblock %}

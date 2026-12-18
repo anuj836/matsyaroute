@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Add Boat - MatsyaRoute{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('boats.list') }}">Fleet</a></li><li class="breadcrumb-item active">Add Boat</li></ol></nav>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h5 class="card-title"><i class="fas fa-plus-circle me-2"></i>Register New Boat</h5></div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Boat Name</label><input type="text" name="name" class="form-control" required placeholder="e.g. Matsya Rani"></div>
+                        <div class="col-md-6"><label class="form-label">Registration Number</label><input type="text" name="registration_number" class="form-control" required placeholder="e.g. MH-PLG-001"></div>
+                        <div class="col-md-6"><label class="form-label">Capacity (kg)</label><input type="number" name="capacity_kg" class="form-control" value="500" min="50" step="50"></div>
+                        <div class="col-md-6"><label class="form-label">Home Dock</label>
+                            <select name="home_dock" class="form-select">{% for d in docks %}<option value="{{ d.name }}">{{ d.name }} ({{ d.location }})</option>{% endfor %}</select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label">GPS Latitude</label><input type="number" name="gps_lat" class="form-control" step="0.0001" placeholder="19.9833"></div>
+                        <div class="col-md-6"><label class="form-label">GPS Longitude</label><input type="number" name="gps_lng" class="form-control" step="0.0001" placeholder="72.7333"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4"><i class="fas fa-save me-1"></i>Register Boat</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Distributor Dashboard - MatsyaRoute{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>🏪 Distributor Dashboard</h1>
+    <p>Welcome, {{ current_user.full_name or current_user.username }}</p>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-gold">
+            <div class="stat-icon"><i class="fas fa-gavel"></i></div>
+            <div class="stat-value">{{ stats.active_bids }}</div>
+            <div class="stat-label">Active Bids</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-green">
+            <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+            <div class="stat-value">{{ stats.won_bids }}</div>
+            <div class="stat-label">Won Bids</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-coral">
+            <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-value">₹{{ "{:,.0f}".format(stats.total_spent) }}</div>
+            <div class="stat-label">Total Spent</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-blue">
+            <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+            <div class="stat-value">₹{{ "{:,.0f}".format(stats.avg_price) }}</div>
+            <div class="stat-label">Avg Price / kg</div>
+        </div>
+    </div>
+</div>
+
+<!-- Market Prices -->
+<div class="card mb-4">
+    <div class="card-header"><h5 class="card-title"><i class="fas fa-chart-line me-2"></i>Market Prices (₹/kg)</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Species</th><th>Avg</th><th>Min</th><th>Max</th><th>Bids (7d)</th></tr></thead>
+                <tbody>
+                {% for species, p in market_prices.items() %}
+                <tr>
+                    <td><strong>{{ species }}</strong></td>
+                    <td class="price-display">₹{{ "{:,.0f}".format(p.avg_price) }}</td>
+                    <td>₹{{ "{:,.0f}".format(p.min_price) }}</td>
+                    <td>₹{{ "{:,.0f}".format(p.max_price) }}</td>
+                    <td>{{ p.bid_count }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Available Catches -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title"><span class="live-indicator"></span><i class="fas fa-fish me-2"></i>Available Catches</h5>
+        <a href="{{ url_for('bidding.marketplace') }}" class="btn btn-primary btn-sm">View Full Marketplace</a>
+    </div>
+    <div class="card-body">
+        {% if marketplace_trips %}
+        <div class="row g-3">
+            {% for trip in marketplace_trips[:4] %}
+            <div class="col-md-6">
+                <div class="card trip-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <h6>🚤 {{ trip.boat.name if trip.boat else 'Boat' }}</h6>
+                            <span class="badge bg-info">{{ trip.bids|length }} bids</span>
+                        </div>
+                        <p class="text-muted small mb-2"><i class="fas fa-map-marker-alt me-1"></i>{{ trip.dock_name }} {% if trip.estimated_return %}· ETA <span data-countdown="{{ trip.estimated_return }}">...</span>{% endif %}</p>
+                        <div class="mb-2">
+                            {% for pred in trip.predictions[:4] %}
+                            <span class="badge bg-light text-dark me-1 mb-1">{{ pred.fish_species }}: {{ pred.predicted_qty_kg }}kg</span>
+                            {% endfor %}
+                        </div>
+                        <a href="{{ url_for('bidding.trip_detail', trip_id=trip.id) }}" class="btn btn-primary btn-sm w-100"><i class="fas fa-gavel me-1"></i>Place Bid</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-fish d-block"></i><h4>No catches available</h4><p>Check back when boats are at sea.</p></div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- My Recent Bids -->
+<div class="card">
+    <div class="card-header"><h5 class="card-title"><i class="fas fa-history me-2"></i>My Recent Bids</h5></div>
+    <div class="card-body">
+        {% if my_bids %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Species</th><th>Qty</th><th>₹/kg</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for bid in my_bids[:10] %}
+                <tr>
+                    <td>{{ bid.fish_species }}</td>
+                    <td>{{ bid.quantity_kg }} kg</td>
+                    <td>₹{{ bid.price_per_kg }}</td>
+                    <td class="price-display">₹{{ "{:,.2f}".format(bid.total_amount) }}</td>
+                    <td><span class="badge-status badge-{{ bid.status }}">{{ bid.status|title }}</span></td>
+                    <td>{{ bid.created_at.strftime('%d %b %H:%M') if bid.created_at else '' }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-gavel d-block"></i><h4>No bids yet</h4><p>Visit the marketplace to place your first bid.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

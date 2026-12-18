@@ -1,0 +1,261 @@
+/* MatsyaRoute - Custom Styles */
+/* Ocean/Nautical Theme for Coastal Fisheries Platform */
+
+:root {
+    --ocean-primary: #0D6EFD;
+    --ocean-dark: #0a58ca;
+    --sea-green: #198754;
+    --sea-green-light: #d1e7dd;
+    --golden-fish: #FFC107;
+    --coral: #dc3545;
+    --deep-blue: #1a1a2e;
+    --navy: #16213e;
+    --slate: #0f3460;
+    --light-bg: #f0f4f8;
+    --card-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+    --card-hover-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    --gradient-ocean: linear-gradient(135deg, #0D6EFD 0%, #198754 100%);
+    --gradient-deep: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--light-bg);
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    color: var(--deep-blue);
+}
+
+/* Navbar */
+.navbar {
+    background: var(--gradient-deep) !important;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+    padding: 0.75rem 0;
+}
+.navbar-brand {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff !important;
+}
+.navbar-brand:hover { color: var(--golden-fish) !important; }
+.nav-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 500;
+    transition: color 0.2s ease;
+    padding: 0.5rem 1rem !important;
+}
+.nav-link:hover, .nav-link.active { color: #fff !important; }
+.role-badge {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Hero Section */
+.hero-section {
+    background: var(--gradient-deep);
+    color: white;
+    padding: 5rem 0;
+    position: relative;
+    overflow: hidden;
+}
+.hero-section h1 { color: white; font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+.hero-section p { font-size: 1.2rem; opacity: 0.9; }
+
+/* Stat Cards */
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+    border: none;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--card-hover-shadow); }
+.stat-card .stat-icon {
+    width: 50px; height: 50px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 0.75rem;
+}
+.stat-card .stat-value {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2rem; font-weight: 700; color: var(--deep-blue); line-height: 1;
+}
+.stat-card .stat-label { font-size: 0.85rem; color: #666; font-weight: 500; margin-top: 0.25rem; }
+.stat-bg-blue .stat-icon { background: rgba(13, 110, 253, 0.1); color: var(--ocean-primary); }
+.stat-bg-green .stat-icon { background: rgba(25, 135, 84, 0.1); color: var(--sea-green); }
+.stat-bg-gold .stat-icon { background: rgba(255, 193, 7, 0.1); color: var(--golden-fish); }
+.stat-bg-coral .stat-icon { background: rgba(220, 53, 69, 0.1); color: var(--coral); }
+
+/* Cards */
+.card {
+    border: none; border-radius: 16px;
+    box-shadow: var(--card-shadow); transition: all 0.3s ease; overflow: hidden;
+}
+.card:hover { box-shadow: var(--card-hover-shadow); }
+.card-header {
+    background: white; border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    font-weight: 600; padding: 1rem 1.25rem;
+}
+.card-title { font-family: 'Poppins', sans-serif; margin-bottom: 0; }
+
+/* Feature Cards */
+.feature-card {
+    background: white; border-radius: 20px; padding: 2.5rem 2rem;
+    text-align: center; box-shadow: var(--card-shadow);
+    transition: all 0.3s ease; height: 100%;
+}
+.feature-card:hover { transform: translateY(-8px); box-shadow: var(--card-hover-shadow); }
+.feature-card .feature-icon { font-size: 3rem; margin-bottom: 1.5rem; }
+.feature-card h3 { font-size: 1.3rem; margin-bottom: 1rem; }
+.feature-card p { color: #666; font-size: 0.95rem; }
+
+/* Weather Widget */
+.weather-widget {
+    background: var(--gradient-ocean); border-radius: 16px; padding: 1.5rem; color: white;
+}
+.weather-widget h5 { color: white; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+.weather-widget .temp { font-family: 'Poppins', sans-serif; font-size: 2.5rem; font-weight: 700; }
+.weather-widget .detail { font-size: 0.85rem; opacity: 0.85; }
+
+/* Trip Cards */
+.trip-card {
+    border-radius: 16px; border: 1px solid rgba(0, 0, 0, 0.05); transition: all 0.3s ease; margin-bottom: 1.5rem;
+}
+.trip-card:hover { border-color: var(--ocean-primary); box-shadow: 0 4px 20px rgba(13, 110, 253, 0.15); }
+.trip-card .trip-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 1rem 1.25rem; border-radius: 16px 16px 0 0;
+}
+
+/* Status Badges */
+.badge-status {
+    padding: 0.35rem 0.75rem; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-at-sea { background: rgba(13, 110, 253, 0.1); color: var(--ocean-primary); }
+.badge-docked { background: rgba(25, 135, 84, 0.1); color: var(--sea-green); }
+.badge-maintenance { background: rgba(255, 193, 7, 0.15); color: #cc9a00; }
+.badge-active { background: rgba(13, 110, 253, 0.1); color: var(--ocean-primary); }
+.badge-returning { background: rgba(255, 193, 7, 0.15); color: #cc9a00; }
+.badge-completed { background: rgba(25, 135, 84, 0.1); color: var(--sea-green); }
+.badge-pending { background: rgba(255, 193, 7, 0.15); color: #cc9a00; }
+.badge-accepted { background: rgba(25, 135, 84, 0.1); color: var(--sea-green); }
+.badge-rejected { background: rgba(220, 53, 69, 0.1); color: var(--coral); }
+.badge-expired { background: rgba(108, 117, 125, 0.1); color: #6c757d; }
+.badge-available { background: rgba(25, 135, 84, 0.1); color: var(--sea-green); }
+.badge-en-route { background: rgba(13, 110, 253, 0.1); color: var(--ocean-primary); }
+.badge-loading { background: rgba(255, 193, 7, 0.15); color: #cc9a00; }
+.badge-delivering { background: rgba(102, 16, 242, 0.1); color: #6610f2; }
+.badge-delivered { background: rgba(25, 135, 84, 0.1); color: var(--sea-green); }
+.badge-scheduled { background: rgba(13, 110, 253, 0.1); color: var(--ocean-primary); }
+.badge-offline { background: rgba(108, 117, 125, 0.1); color: #6c757d; }
+.badge-cancelled { background: rgba(220, 53, 69, 0.1); color: var(--coral); }
+
+/* Confidence Bar */
+.confidence-bar { height: 8px; border-radius: 4px; background: #e9ecef; overflow: hidden; }
+.confidence-bar .bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.confidence-high { background: var(--sea-green); }
+.confidence-medium { background: var(--golden-fish); }
+.confidence-low { background: var(--coral); }
+
+/* Tables */
+.table thead th {
+    background: #f8f9fa; border-bottom: 2px solid #e9ecef;
+    font-weight: 600; font-size: 0.85rem; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #666; padding: 0.75rem 1rem;
+}
+.table tbody td { padding: 0.75rem 1rem; vertical-align: middle; border-bottom: 1px solid #f0f0f0; }
+.table tbody tr:hover { background-color: rgba(13, 110, 253, 0.03); }
+
+/* Buttons */
+.btn { border-radius: 10px; font-weight: 500; padding: 0.5rem 1.25rem; transition: all 0.2s ease; }
+.btn-primary { background: var(--ocean-primary); border-color: var(--ocean-primary); }
+.btn-primary:hover { background: var(--ocean-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3); }
+.btn-success { background: var(--sea-green); border-color: var(--sea-green); }
+.btn-success:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3); }
+
+/* Bid Form */
+.bid-form { background: #f8f9fa; border-radius: 16px; padding: 1.5rem; border: 2px dashed #dee2e6; }
+.bid-form:focus-within { border-color: var(--ocean-primary); background: rgba(13, 110, 253, 0.02); }
+
+/* Temperature Gauge */
+.temp-gauge { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 600; }
+.temp-gauge.cold { color: var(--ocean-primary); }
+.temp-gauge.ok { color: var(--sea-green); }
+.temp-gauge.warm { color: var(--golden-fish); }
+.temp-gauge.danger { color: var(--coral); }
+
+/* Forms */
+.form-control, .form-select {
+    border-radius: 10px; padding: 0.6rem 1rem;
+    border: 1.5px solid #dee2e6; transition: all 0.2s ease;
+}
+.form-control:focus, .form-select:focus { border-color: var(--ocean-primary); box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); }
+.form-label { font-weight: 500; color: #555; font-size: 0.9rem; margin-bottom: 0.4rem; }
+
+/* Auth Pages */
+.auth-container {
+    min-height: calc(100vh - 120px);
+    display: flex; align-items: center; justify-content: center; padding: 2rem;
+}
+.auth-card {
+    max-width: 480px; width: 100%; border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); padding: 2.5rem;
+}
+.auth-card h2 { text-align: center; margin-bottom: 1.5rem; }
+.auth-card .auth-logo { text-align: center; font-size: 3rem; margin-bottom: 1rem; }
+
+/* Page Header */
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.8rem; margin-bottom: 0.25rem; }
+.page-header p { color: #666; font-size: 0.95rem; }
+
+/* Empty States */
+.empty-state { text-align: center; padding: 3rem 2rem; color: #999; }
+.empty-state i { font-size: 3rem; margin-bottom: 1rem; color: #ddd; }
+.empty-state h4 { color: #999; margin-bottom: 0.5rem; }
+
+/* Price Display */
+.price-display { font-family: 'Poppins', sans-serif; font-weight: 600; }
+
+/* Footer */
+.footer {
+    background: var(--deep-blue); color: rgba(255, 255, 255, 0.7);
+    padding: 1.5rem 0; margin-top: auto; font-size: 0.9rem;
+}
+
+/* Live Indicator Pulse */
+@keyframes pulse {
+    0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; }
+}
+.live-indicator {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--sea-green); margin-right: 0.5rem; animation: pulse 2s infinite;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section h1 { font-size: 2rem; }
+    .stat-card .stat-value { font-size: 1.5rem; }
+    .auth-card { padding: 1.5rem; }
+    .navbar-brand { font-size: 1.2rem; }
+}

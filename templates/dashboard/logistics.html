@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Logistics Dashboard - MatsyaRoute{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div><h1>🚛 Logistics Dashboard</h1><p>Fleet &amp; dispatch overview</p></div>
+    <a href="{{ url_for('logistics.add_truck') }}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Truck</a>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-blue">
+            <div class="stat-icon"><i class="fas fa-truck"></i></div>
+            <div class="stat-value">{{ stats.total_trucks }}</div>
+            <div class="stat-label">Total Trucks</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-green">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">{{ stats.available_trucks }}</div>
+            <div class="stat-label">Available</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-gold">
+            <div class="stat-icon"><i class="fas fa-route"></i></div>
+            <div class="stat-value">{{ stats.active_orders }}</div>
+            <div class="stat-label">Active Orders</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-bg-coral">
+            <div class="stat-icon"><i class="fas fa-box-check"></i></div>
+            <div class="stat-value">{{ stats.deliveries_today }}</div>
+            <div class="stat-label">Delivered Today</div>
+        </div>
+    </div>
+</div>
+
+<!-- Fleet Overview -->
+<div class="card mb-4">
+    <div class="card-header"><h5 class="card-title"><i class="fas fa-truck me-2"></i>Fleet Status</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Vehicle</th><th>Driver</th><th>Capacity</th><th>Temp</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for truck in fleet.trucks %}
+                <tr>
+                    <td><strong>{{ truck.vehicle_number }}</strong></td>
+                    <td>{{ truck.driver_name }}<br><small class="text-muted">{{ truck.driver_phone }}</small></td>
+                    <td>{{ truck.capacity_kg }} kg</td>
+                    <td>
+                        <span class="temp-gauge {% if truck.temperature <= -15 %}cold{% elif truck.temperature <= -5 %}ok{% elif truck.temperature <= 0 %}warm{% else %}danger{% endif %}">
+                            <i class="fas fa-thermometer-half"></i> {{ truck.temperature }}°C
+                        </span>
+                    </td>
+                    <td><span class="badge-status badge-{{ truck.status|replace('_','-') }}">{{ truck.status|replace('_',' ')|title }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Dispatches -->
+{% if pending_bids %}
+<div class="card mb-4">
+    <div class="card-header"><h5 class="card-title"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Pending Dispatches</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Bid</th><th>Species</th><th>Qty</th><th>Dock</th><th>Bidder</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for bid in pending_bids %}
+                <tr>
+                    <td>#{{ bid.id }}</td>
+                    <td>{{ bid.fish_species }}</td>
+                    <td>{{ bid.quantity_kg }} kg</td>
+                    <td>{{ bid._trip.dock_name if bid._trip else 'N/A' }}</td>
+                    <td>{{ bid.bidder.full_name or bid.bidder.username }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('logistics.dispatch_truck', bid_id=bid.id) }}">
+                            <button class="btn btn-success btn-sm"><i class="fas fa-truck me-1"></i>Auto-Dispatch</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Active Orders -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title"><i class="fas fa-clipboard-list me-2"></i>Active Dispatch Orders</h5>
+        <a href="{{ url_for('logistics.orders') }}" class="btn btn-outline-primary btn-sm">View All</a>
+    </div>
+    <div class="card-body">
+        {% if active_orders %}
+        {% for order in active_orders %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Order #{{ order.id }} — <span class="badge-status badge-{{ order.status|replace('_','-') }}">{{ order.status|replace('_',' ')|title }}</span></h6>
+                        <p class="mb-1"><i class="fas fa-truck me-1"></i>{{ order.truck.vehicle_number if order.truck else 'N/A' }} · {{ order.truck.driver_name if order.truck else '' }}</p>
+                        <p class="mb-1"><i class="fas fa-map-pin me-1"></i>Pickup: {{ order.pickup_dock }} {% if order.pickup_time %}at {{ order.pickup_time.strftime('%H:%M') }}{% endif %}</p>
+                        <p class="mb-0"><i class="fas fa-flag-checkered me-1"></i>Deliver to: {{ order.delivery_address }}</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('logistics.update_order', order_id=order.id) }}">
+                        <select name="status" class="form-select form-select-sm mb-2" style="width:150px;">
+                            {% if order.status == 'scheduled' %}
+                            <option value="en_route">En Route</option><option value="cancelled">Cancel</option>
+                            {% elif order.status == 'en_route' %}
+                            <option value="loading">Loading</option><option value="cancelled">Cancel</option>
+                            {% elif order.status == 'loading' %}
+                            <option value="delivered">Delivered</option>
+                            {% endif %}
+                        </select>
+                        <button class="btn btn-primary btn-sm w-100">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state"><i class="fas fa-clipboard-check d-block"></i><h4>No active orders</h4></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

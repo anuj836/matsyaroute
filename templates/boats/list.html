@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Fleet - MatsyaRoute{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div><h1><i class="fas fa-ship me-2"></i>My Fleet</h1><p>Manage your boats</p></div>
+    {% if current_user.role == 'fisherman' %}
+    <a href="{{ url_for('boats.add') }}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Boat</a>
+    {% endif %}
+</div>
+
+{% if boats %}
+<div class="row g-4">
+    {% for boat in boats %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <h5 class="card-title">🚤 {{ boat.name }}</h5>
+                    <span class="badge-status badge-{{ boat.status|replace('_','-') }}">{{ boat.status|replace('_',' ')|title }}</span>
+                </div>
+                <p class="text-muted small mb-1"><i class="fas fa-id-card me-1"></i>{{ boat.registration_number }}</p>
+                <p class="text-muted small mb-1"><i class="fas fa-weight-hanging me-1"></i>{{ boat.capacity_kg }} kg capacity</p>
+                <p class="text-muted small mb-3"><i class="fas fa-anchor me-1"></i>{{ boat.home_dock }}</p>
+                <a href="{{ url_for('boats.detail', boat_id=boat.id) }}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card p-5"><i class="fas fa-ship d-block"></i><h4>No boats registered</h4><p>Add your first boat to start tracking trips and predictions.</p>
+{% if current_user.role == 'fisherman' %}<a href="{{ url_for('boats.add') }}" class="btn btn-primary mt-2"><i class="fas fa-plus me-1"></i>Add Boat</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
